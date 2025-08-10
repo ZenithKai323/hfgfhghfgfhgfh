@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: zenithkai-api
+    runtime: node
+    env: node
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: MONGODB_URI
+        value: mongodb+srv://user:password@cluster.mongodb.net/zenithkai?retryWrites=true&w=majority
+      - key: API_KEY
+        value: dein-geheimer-schluessel
+      - key: PORT
+        value: 5000
+
+  - type: web
+    name: zenithkai-dashboard
+    runtime: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./frontend
+    envVars:
+      - key: API_URL
+        value: https://zenithkai-api.onrender.com
+
+  - type: worker
+    name: zenithkai-bot
+    runtime: node
+    env: node
+    buildCommand: npm install
+    startCommand: node bot.js
+    envVars:
+      - key: DISCORD_TOKEN
+        value: dein-discord-bot-token
+      - key: API_URL
+        value: https://zenithkai-api.onrender.com
+      - key: API_KEY
+        value: dein-geheimer-schluessel

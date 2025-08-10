@@ -1,0 +1,45 @@
+require('dotenv').config();
+const Discord = require('discord.js');
+const axios = require('axios');
+
+const client = new Discord.Client({ intents: ['Guilds', 'GuildMembers'] });
+
+client.on('ready', () => console.log(`Logged in as ${client.user.tag}`));
+
+client.on('guildMemberAdd', async member => {
+  try {
+    const response = await axios.get(`${process.env.API_URL}/api/welcome?guildId=${member.guild.id}`, {
+      headers: { 'x-api-key': process.env.API_KEY }
+    });
+    
+    const settings = response.data;
+    if (!settings?.enabled) return;
+
+    // Nachricht senden
+    const channel = member.guild.channels.cache.get(settings.channelId);
+    if (channel) {
+      const message = settings.message
+        .replace('{user}', member.toString())
+        .replace('{server}', member.guild.name)
+        .replace('{member-count}', member.guild.memberCount);
+      
+      if (settings.isEmbed) {
+        const embed = new Discord.EmbedBuilder()
+          .setDescription(message)
+          .setColor('#cc0000');
+        channel.send({ embeds: [embed] });
+      } else {
+        channel.send(message);
+      }
+    }
+
+    // Rolle zuweisen
+    if (settings.roleId) {
+      await member.roles.add(settings.roleId);
+    }
+  } catch (err) {
+    console.error('Error handling new member:', err);
+  }
+});
+
+client.login(process.env.DISCORD_TOKEN);

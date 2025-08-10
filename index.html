@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZenithKai Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Basic Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', Arial, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: #cc0000;
+            color: #ffffff;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: #1e1f22;
+            height: 100vh;
+            position: fixed;
+            color: #dbdee1;
+            overflow-y: auto;
+        }
+        
+        .logo {
+            padding: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-bottom: 1px solid #2b2d31;
+            display: flex;
+            align-items: center;
+            color: white;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            color: #cc0000;
+        }
+        
+        .menu {
+            padding: 12px 0;
+        }
+        
+        .menu-item {
+            padding: 8px 20px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            margin: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+        
+        .menu-item:hover {
+            background-color: #35373c;
+        }
+        
+        .menu-item.active {
+            background-color: #35373c;
+        }
+        
+        .menu-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+            color: #dbdee1;
+        }
+        
+        .menu-item.active i {
+            color: white;
+        }
+        
+        /* Discord-like Categories */
+        .category {
+            margin: 16px 12px 4px 12px;
+            color: #949ba4;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .category i {
+            margin-right: 4px;
+            font-size: 0.6rem;
+            transition: transform 0.2s;
+        }
+        
+        .category.collapsed i {
+            transform: rotate(-90deg);
+        }
+        
+        .channel-list {
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .channel-list.collapsed {
+            max-height: 0 !important;
+        }
+        
+        .channel {
+            padding: 6px 10px 6px 30px;
+            margin: 0 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-size: 0.95rem;
+            color: #949ba4;
+        }
+        
+        .channel:hover {
+            background-color: #35373c;
+            color: #dbdee1;
+        }
+        
+        .channel.active {
+            background-color: #35373c;
+            color: white;
+        }
+        
+        .channel i {
+            margin-right: 8px;
+            font-size: 0.8rem;
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 40px;
+            background-color: #cc0000;
+            color: #ffffff;
+        }
+        
+        /* Home Page Styles */
+        .hero {
+            background: linear-gradient(135deg, #000000 0%, #333 100%);
+            color: white;
+            padding: 80px 40px;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        .hero h1 {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+        
+        .cta-button {
+            background-color: #cc0000;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 0 10px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .cta-button.outline {
+            background-color: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            background-color: #990000;
+        }
+
+        .refresh-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(0,0,0,0.3);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .refresh-btn:hover {
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            justify-content: center;
+            padding: 60px 40px;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .feature-card {
+            background: #000000;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: transform 0.3s;
+            display: flex;
+            align-items: flex-start;
+            color: white;
+            border: 1px solid #333;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+        
+        .feature-icon {
+            font-size: 1.5rem;
+            color: #cc0000;
+            margin-right: 20px;
+            margin-top: 5px;
+        }
+        
+        .feature-content h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: white;
+        }
+        
+        .feature-content h3 .soon-badge {
+            font-size: 0.8rem;
+            background-color: #ffcc00;
+            color: #000;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        
+        .feature-content p {
+            color: #ccc;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        
+        /* Bots Page Styles */
+        .plans-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .plan-section {
+            margin-bottom: 40px;
+            background: #000000;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+        
+        .plan-header {
+            padding: 20px;
+            background: #cc0000;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        
+        .plan-header.premium {
+            background: #990000;
+        }
+        
+        .features-list {
+            padding: 20px;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #333;
+            color: white;
+        }
+        
+        .feature-item:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-icon-list {
+            margin-right: 15px;
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .feature-icon-list.checked {
+            color: #28a745;
+        }
+        
+        .feature-icon-list.unchecked {
+            color: #dc3545;
+        }
+        
+        .action-btn {
+            display: block;
+            text-align: center;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        
+        .add-bot-btn {
+            background: #cc0000;
+            color: white;
+            border: 1px solid #333;
+        }
+        
+        .add-bot-btn:hover {
+            background: #990000;
+        }
+        
+        .upgrade-btn {
+            background: #990000;
+            color: white;
+            border: 1px solid #333;
+        }
+        
+        .upgrade-btn:hover {
+            background: #660000;
+        }
+        
+        /* Support Page Styles */
+        .discord-support {
+            background: #000000;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            max-width: 800px;
+            margin: 0 auto;
+            border: 1px solid #333;
+        }
+        
+        .support-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .support-icon {
+            font-size: 1.8rem;
+            margin-right: 15px;
+            color: #cc0000;
+        }
+        
+        .support-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .support-content {
+            margin-bottom: 30px;
+            color: #ccc;
+            line-height: 1.6;
+        }
+        
+        .support-content h3 {
+            color: white;
+            margin: 25px 0 15px 0;
+        }
+        
+        .support-content ul {
+            padding-left: 20px;
+            margin: 15px 0;
+        }
+        
+        .support-content li {
+            margin-bottom: 10px;
+            color: #ccc;
+        }
+        
+        .support-btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: #cc0000;
+            color: white;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background 0.2s;
+            font-size: 1.1rem;
+            border: 1px solid #333;
+        }
+        
+        .support-btn:hover {
+            background: #990000;
+        }
+        
+        .info-box {
+            background: #333;
+            border-left: 4px solid #cc0000;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 4px 4px 0;
+            color: white;
+        }
+
+        /* Welcome Page Styles */
+        .welcome-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .message-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: #000000;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+        
+        .message-type-btn {
+            flex: 1;
+            padding: 15px;
+            background: #333;
+            border: none;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .message-type-btn:hover {
+            background: #444;
+        }
+        
+        .message-type-btn.active {
+            background: #cc0000;
+        }
+        
+        .message-settings {
+            background: #000000;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border: 1px solid #333;
+        }
+        
+        .message-settings h2 {
+            margin-bottom: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .message-settings h2 i {
+            color: #cc0000;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #dbdee1;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            background: #333;
+            border: 1px solid #444;
+            border-radius: 4px;
+            color: white;
+            font-size: 1rem;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #cc0000;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 12px;
+            background: #333;
+            border: 1px solid #444;
+            border-radius: 4px;
+            color: white;
+            font-size: 1rem;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 15px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #cc0000;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .save-btn {
+            background: #cc0000;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 20px;
+        }
+        
+        .save-btn:hover {
+            background: #990000;
+            transform: translateY(-2px);
+        }
+        
+        .preview-box {
+            background: #333;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            border: 1px solid #444;
+        }
+        
+        .preview-box h3 {
+            color: white;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .preview-content {
+            background: #222;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+        }
+        
+        .variables-list {
+            margin-top: 20px;
+            padding: 15px;
+            background: #333;
+            border-radius: 4px;
+        }
+        
+        .variables-list h4 {
+            color: white;
+            margin-bottom: 10px;
+        }
+        
+        .variable-item {
+            display: flex;
+            margin-bottom: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #dbdee1;
+        }
+        
+        .variable-name {
+            color: #ffcc00;
+            margin-right: 10px;
+        }
+        
+        .variable-desc {
+            color: #aaa;
+        }
+
+        /* Auth Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .auth-modal {
+            background-color: #36393f;
+            width: 440px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+
+        .modal-overlay.active .auth-modal {
+            transform: scale(1);
+        }
+
+        .auth-header {
+            padding: 16px;
+            text-align: center;
+            background-color: #202225;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .auth-content {
+            padding: 20px;
+            color: #dcddde;
+        }
+
+        .auth-user {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #2f3136;
+        }
+
+        .auth-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #cc0000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .auth-username {
+            font-weight: 600;
+        }
+
+        .auth-not-you {
+            color: #b9bbbe;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .auth-permissions {
+            margin-bottom: 20px;
+        }
+
+        .auth-permission-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .auth-permission-item i {
+            margin-right: 8px;
+            color: #b9bbbe;
+        }
+
+        .auth-server-select {
+            margin-bottom: 20px;
+        }
+
+        .auth-server-select label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: #b9bbbe;
+        }
+
+        .auth-server-select select {
+            width: 100%;
+            padding: 10px;
+            background-color: #202225;
+            border: 1px solid #202225;
+            border-radius: 3px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .auth-server-select select:focus {
+            outline: none;
+            border-color: #cc0000;
+        }
+
+        .auth-token {
+            background-color: #2f3136;
+            padding: 15px;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            font-family: monospace;
+            word-break: break-all;
+            font-size: 14px;
+            color: #b9bbbe;
+        }
+
+        .auth-token-label {
+            font-size: 12px;
+            color: #b9bbbe;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .auth-footer {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 20px;
+            border-top: 1px solid #2f3136;
+        }
+
+        .auth-btn {
+            padding: 10px 16px;
+            border-radius: 3px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .auth-btn-cancel {
+            background-color: transparent;
+            color: white;
+        }
+
+        .auth-btn-cancel:hover {
+            text-decoration: underline;
+        }
+
+        .auth-btn-submit {
+            background-color: #cc0000;
+            color: white;
+            border: none;
+        }
+
+        .auth-btn-submit:hover {
+            background-color: #990000;
+        }
+
+        .auth-error {
+            color: #ed4245;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        /* Notification Styles */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 5px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .notification.error {
+            background: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-robot"></i> ZenithKai Dashboard
+        </div>
+        
+        <!-- Main Navigation -->
+        <div class="menu">
+            <div class="menu-item active" onclick="loadPage('home')">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </div>
+            <div class="menu-item" onclick="loadPage('bots')">
+                <i class="fas fa-robot"></i>
+                <span>Bots</span>
+            </div>
+            <div class="menu-item" onclick="loadPage('support')">
+                <i class="fas fa-question-circle"></i>
+                <span>Support</span>
+            </div>
+        </div>
+        
+        <!-- Modules Category -->
+        <div class="category" onclick="toggleCategory('modules')">
+            <i class="fas fa-chevron-down"></i>
+            <span>MODULES</span>
+        </div>
+        <div class="channel-list" id="modules-channels">
+            <div class="channel active" onclick="selectChannel('welcome-messages')">
+                <i class="fas fa-door-open"></i>
+                <span>Welcome & Leave Messages</span>
+            </div>
+            <div class="channel" onclick="selectChannel('ticket-system')">
+                <i class="fas fa-ticket-alt"></i>
+                <span>Ticket System</span>
+            </div>
+            <div class="channel" onclick="selectChannel('moderation')">
+                <i class="fas fa-gavel"></i>
+                <span>Moderation</span>
+            </div>
+            <div class="channel" onclick="selectChannel('leveling-system')">
+                <i class="fas fa-level-up-alt"></i>
+                <span>Leveling System</span>
+            </div>
+            <div class="channel" onclick="selectChannel('music-player')">
+                <i class="fas fa-music"></i>
+                <span>Music Player</span>
+            </div>
+            <div class="channel" onclick="selectChannel('verify-system')">
+                <i class="fas fa-check-circle"></i>
+                <span>Verify System</span>
+            </div>
+            <div class="channel" onclick="selectChannel('reaction-roles')">
+                <i class="fas fa-user-tag"></i>
+                <span>Auto-Role / Reaction Roles</span>
+            </div>
+            <div class="channel" onclick="selectChannel('giveaways')">
+                <i class="fas fa-gift"></i>
+                <span>Giveaways</span>
+            </div>
+            <div class="channel" onclick="selectChannel('custom-commands')">
+                <i class="fas fa-terminal"></i>
+                <span>Custom Commands</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="content">
+        <!-- Home Page Content -->
+        <section class="hero">
+            <h1>Powerful ZenithKai Bot for Your Server</h1>
+            <p>Enhance your Discord community with our feature-rich bot designed for moderation, engagement, and entertainment</p>
+            <div>
+                <a href="https://discord.gg/mvp6Unyx6j" target="_blank" class="cta-button">Join the Discord</a>
+                <button class="cta-button outline">Documentation</button>
+            </div>
+            <button class="refresh-btn" onclick="refreshPage()">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </section>
+        
+        <section class="features">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-door-open"></i>
+                </div>
+                <div class="feature-content">
+                    <h3>Welcome & Leave Messages <span class="soon-badge">SOON</span></h3>
+                    <p>Customize automatic messages when members join or leave your server.</p>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-ticket-alt"></i>
+                </div>
+                <div class="feature-content">
+                    <h3>Ticket System <span class="soon-badge">SOON</span></h3>
+                    <p>Create support ticket channels for member assistance and moderation.</p>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="feature-content">
+                    <h3>Moderation <span class="soon-badge">SOON</span></h3>
+                    <p>Automated moderation tools to keep your server safe and organized.</p>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-level-up-alt"></i>
+                </div>
+                <div class="feature-content">
+                    <h3>Leveling System <span class="soon-badge">SOON</span></h3>
+                    <p>Reward active members with XP and customizable level roles.</p>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-music"></i>
+                </div>
+                <div class="feature-content">
+                    <h3>Music Player <span class="soon-badge">SOON</span></h3>
+                    <p>High quality music playback with playlists and queue management.</p>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="feature-content">
+                    <h3>Verify System <span class="soon-badge">SOON</span></h3>
+                    <p>Protect your server from bots with customizable verification.</p>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-user-tag"></i>
+                </div>
+                <div class="feature-content">
+                    <h3>Auto-Role / Reaction Roles <span class="soon-badge">SOON</span></h3>
+                    <p>Automatically assign roles or let users self-assign with reactions.</p>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-gift"></i>
+                </div>
+                <div class="feature-content">
+                    <h3>Giveaways <span class="soon-badge">SOON</span></h3>
+                    <p>Create and manage giveaways with customizable conditions.</p>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-terminal"></i>
+                </div>
+                <div class="feature-content">
+                    <h3>Custom Commands <span class="soon-badge">SOON</span></h3>
+                    <p>Create your own commands with custom responses and actions.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- Page Templates -->
+    <template id="bots-page">
+        <div>
+            <h1><i class="fas fa-robot"></i> ZenithKai Plans & Features</h1>
+            
+            <div class="plans-container">
+                <!-- Free Plan -->
+                <div class="plan-section">
+                    <div class="plan-header">
+                        Free Plan
+                    </div>
+                    <div class="features-list">
+                        <div class="feature-item">
+                            <i class="fas fa-check feature-icon-list checked"></i>
+                            <span>Welcome & Leave Messages</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check feature-icon-list checked"></i>
+                            <span>Ticket System</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-times feature-icon-list unchecked"></i>
+                            <span>Moderation</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-times feature-icon-list unchecked"></i>
+                            <span>Leveling System</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-times feature-icon-list unchecked"></i>
+                            <span>Music Player</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check feature-icon-list checked"></i>
+                            <span>Verify System</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check feature-icon-list checked"></i>
+                            <span>Auto-Role / Reaction Roles</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check feature-icon-list checked"></i>
+                            <span>Giveaways</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-times feature-icon-list unchecked"></i>
+                            <span>Custom Commands</span>
+                        </div>
+                        <a href="https://discord.com/oauth2/authorize?client_id=1404210465118355537" 
+                           target="_blank" 
+                           class="action-btn add-bot-btn">
+                            <i class="fas fa-plus"></i> Add ZenithKai to your Server
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Premium Plan -->
+                <div class="plan-section">
+                    <div class="plan-header premium">
+                        Premium Plan
+                    </div>
+                    <div class="features-list">
+                        <div class="feature-item">
+                            <i class="fas fa-check feature-icon-list checked"></i>
+                            <span>Welcome & Leave Messages</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check feature-icon-list checked"></i>
+                            <span>Ticket System</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check feature-icon-list checked"></i>
+                            <span>Moderation</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check feature-icon-list checked"></i>
+                            <span>Leveling System</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check feature-icon-list checked"></i>
+                            <span>Music Player</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check feature-icon-list checked"></i>
+                            <span>Verify System</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check feature-icon-list checked"></i>
+                            <span>Auto-Role / Reaction Roles</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check feature-icon-list checked"></i>
+                            <span>Giveaways</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check feature-icon-list checked"></i>
+                            <span>Custom Commands</span>
+                        </div>
+                        <a href="#" class="action-btn upgrade-btn">
+                            Upgrade to Premium
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+    
+    <template id="support-page">
+        <div>
+            <h1><i class="fas fa-question-circle"></i> ZenithKai Support Center</h1>
+            
+            <div class="discord-support">
+                <div class="support-header">
+                    <div class="support-icon">
+                        <i class="fab fa-discord"></i>
+                    </div>
+                    <div class="support-title">Discord Support</div>
+                </div>
+                
+                <div class="support-content">
+                    <p>Get fast and direct support through our official Discord server. Our community and support team are available to help you with any questions or issues.</p>
+                    
+                    <div class="info-box">
+                        <strong>Quick Tip:</strong> Before asking for help, check the #faq channel where many common questions are already answered.
+                    </div>
+                    
+                    <h3>How to Get Support</h3>
+                    <ul>
+                        <li>Join our Discord server using the button below</li>
+                        <li>Read the server rules in #welcome channel</li>
+                        <li>Go to the appropriate support channel for your issue</li>
+                        <li>Describe your problem clearly and include any error messages</li>
+                        <li>Be patient - our team will respond as soon as possible</li>
+                    </ul>
+                    
+                    <h3>Support Channels</h3>
+                    <ul>
+                        <li><strong>#general-support</strong> - For general bot questions</li>
+                        <li><strong>#technical-help</strong> - For setup and technical issues</li>
+                        <li><strong>#bug-reports</strong> - To report any problems with the bot</li>
+                        <li><strong>#feature-requests</strong> - To suggest new features</li>
+                    </ul>
+                    
+                    <h3>Support Hours</h3>
+                    <p>Our support team is most active between <strong>10:00 - 22:00 CET</strong>, but community members may be able to help at other times.</p>
+                </div>
+                
+                <a href="https://discord.gg/mvp6Unyx6j" target="_blank" class="support-btn">
+                    <i class="fab fa-discord"></i> Join Our Discord Server
+                </a>
+            </div>
+        </div>
+    </template>
+
+    <template id="welcome-messages-page">
+        <div class="welcome-container">
+            <h1><i class="fas fa-door-open"></i> Welcome & Leave Messages</h1>
+            
+            <div class="message-type-selector">
+                <button class="message-type-btn active" onclick="showMessageType('welcome')">
+                    <i class="fas fa-handshake"></i> Welcome Messages
+                </button>
+                <button class="message-type-btn" onclick="showMessageType('leave')">
+                    <i class="fas fa-door-closed"></i> Leave Messages
+                </button>
+                <button class="message-type-btn" onclick="showMessageType('boost')">
+                    <i class="fas fa-rocket"></i> Boost Messages
+                </button>
+            </div>
+            
+            <!-- Welcome Message Settings -->
+            <div class="message-settings" id="welcome-settings">
+                <h2><i class="fas fa-handshake"></i> Welcome Message Settings</h2>
+                
+                <div class="toggle-label">
+                    <label>Enable Welcome Messages</label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="welcome-enabled" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label for="welcome-channel">Welcome Channel</label>
+                    <select id="welcome-channel" class="form-select">
+                        <option value="">Select a channel...</option>
+                        <!-- Channels will be loaded dynamically -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="welcome-message">Welcome Message</label>
+                    <textarea id="welcome-message" class="form-control" rows="5">Welcome {user} to {server}!
+
+We're glad to have you here. Please read the rules in {rules-channel} and enjoy your stay!
+
+Total members: {member-count}</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="welcome-embed">Message Style</label>
+                    <select id="welcome-embed" class="form-select">
+                        <option value="text">Plain Text Message</option>
+                        <option value="embed" selected>Embed Message</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="welcome-role">Auto-Assign Role (optional)</label>
+                    <select id="welcome-role" class="form-select">
+                        <option value="">No role</option>
+                        <!-- Roles will be loaded dynamically -->
+                    </select>
+                </div>
+                
+                <button class="save-btn" onclick="saveWelcomeSettings()">
+                    <i class="fas fa-save"></i> Save Settings
+                </button>
+                
+                <div class="preview-box">
+                    <h3><i class="fas fa-eye"></i> Preview</h3>
+                    <div class="preview-content" id="welcome-preview">
+                        Welcome @User to Server Name!
+
+We're glad to have you here. Please read the rules in #rules and enjoy your stay!
+
+Total members: 1,234
+                    </div>
+                </div>
+                
+                <div class="variables-list">
+                    <h4><i class="fas fa-code"></i> Available Variables</h4>
+                    <div class="variable-item">
+                        <span class="variable-name">{user}</span>
+                        <span class="variable-desc">Mentions the new member</span>
+                    </div>
+                    <div class="variable-item">
+                        <span class="variable-name">{server}</span>
+                        <span class="variable-desc">Your server name</span>
+                    </div>
+                    <div class="variable-item">
+                        <span class="variable-name">{member-count}</span>
+                        <span class="variable-desc">Total member count</span>
+                    </div>
+                    <div class="variable-item">
+                        <span class="variable-name">{rules-channel}</span>
+                        <span class="variable-desc">Mentions your rules channel</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Leave Message Settings -->
+            <div class="message-settings" id="leave-settings" style="display: none;">
+                <h2><i class="fas fa-door-closed"></i> Leave Message Settings</h2>
+                
+                <div class="toggle-label">
+                    <label>Enable Leave Messages</label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="leave-enabled" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label for="leave-channel">Leave Channel</label>
+                    <select id="leave-channel" class="form-select">
+                        <option value="">Select a channel...</option>
+                        <!-- Channels will be loaded dynamically -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="leave-message">Leave Message</label>
+                    <textarea id="leave-message" class="form-control" rows="5">{user} has left {server}...
+
+We're sorry to see you go! They were member #{member-number} and joined on {join-date}.</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="leave-embed">Message Style</label>
+                    <select id="leave-embed" class="form-select">
+                        <option value="text">Plain Text Message</option>
+                        <option value="embed" selected>Embed Message</option>
+                    </select>
+                </div>
+                
+                <button class="save-btn" onclick="saveLeaveSettings()">
+                    <i class="fas fa-save"></i> Save Settings
+                </button>
+                
+                <div class="preview-box">
+                    <h3><i class="fas fa-eye"></i> Preview</h3>
+                    <div class="preview-content" id="leave-preview">
+                        @User has left Server Name...
+
+We're sorry to see you go! They were member #1,234 and joined on January 1, 2023.
+                    </div>
+                </div>
+                
+                <div class="variables-list">
+                    <h4><i class="fas fa-code"></i> Available Variables</h4>
+                    <div class="variable-item">
+                        <span class="variable-name">{user}</span>
+                        <span class="variable-desc">The leaving member's name</span>
+                    </div>
+                    <div class="variable-item">
+                        <span class="variable-name">{server}</span>
+                        <span class="variable-desc">Your server name</span>
+                    </div>
+                    <div class="variable-item">
+                        <span class="variable-name">{member-number}</span>
+                        <span class="variable-desc">Their member number</span>
+                    </div>
+                    <div class="variable-item">
+                        <span class="variable-name">{join-date}</span>
+                        <span class="variable-desc">Date they joined</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Boost Message Settings -->
+            <div class="message-settings" id="boost-settings" style="display: none;">
+                <h2><i class="fas fa-rocket"></i> Boost Message Settings</h2>
+                
+                <div class="toggle-label">
+                    <label>Enable Boost Messages</label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="boost-enabled" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label for="boost-channel">Boost Channel</label>
+                    <select id="boost-channel" class="form-select">
+                        <option value="">Select a channel...</option>
+                        <!-- Channels will be loaded dynamically -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="boost-message">Boost Message</label>
+                    <textarea id="boost-message" class="form-control" rows="5">{user} just boosted {server}! 🎉
+
+Thank you for the boost! You're our {boost-count} booster!
+
+{server} now has {boost-level} boosts!</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="boost-embed">Message Style</label>
+                    <select id="boost-embed" class="form-select">
+                        <option value="text">Plain Text Message</option>
+                        <option value="embed" selected>Embed Message</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="boost-role">Booster Role (optional)</label>
+                    <select id="boost-role" class="form-select">
+                        <option value="">No role</option>
+                        <!-- Roles will be loaded dynamically -->
+                    </select>
+                </div>
+                
+                <button class="save-btn" onclick="saveBoostSettings()">
+                    <i class="fas fa-save"></i> Save Settings
+                </button>
+                
+                <div class="preview-box">
+                    <h3><i class="fas fa-eye"></i> Preview</h3>
+                    <div class="preview-content" id="boost-preview">
+                        @User just boosted Server Name! 🎉
+
+Thank you for the boost! You're our 15th booster!
+
+Server Name now has 23 boosts!
+                    </div>
+                </div>
+                
+                <div class="variables-list">
+                    <h4><i class="fas fa-code"></i> Available Variables</h4>
+                    <div class="variable-item">
+                        <span class="variable-name">{user}</span>
+                        <span class="variable-desc">The boosting member</span>
+                    </div>
+                    <div class="variable-item">
+                        <span class="variable-name">{server}</span>
+                        <span class="variable-desc">Your server name</span>
+                    </div>
+                    <div class="variable-item">
+                        <span class="variable-name">{boost-count}</span>
+                        <span class="variable-desc">Their booster number</span>
+                    </div>
+                    <div class="variable-item">
+                        <span class="variable-name">{boost-level}</span>
+                        <span class="variable-desc">Total server boosts</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+    
+    <!-- Auth Modal -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="auth-modal">
+            <div class="auth-header">
+                ZenithKai ▼ APP
+            </div>
+            <div class="auth-content">
+                <div class="auth-user">
+                    <div class="auth-avatar">ZK</div>
+                    <div>
+                        <div class="auth-username">zenith kai</div>
+                        <div class="auth-not-you">Not you?</div>
+                    </div>
+                </div>
+                
+                <div class="auth-permissions">
+                    <div>This will allow ZenithKai to:</div>
+                    <div class="auth-permission-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Add bot to a server</span>
+                    </div>
+                    <div class="auth-permission-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Create commands</span>
+                    </div>
+                    <div class="auth-permission-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Access basic server information</span>
+                    </div>
+                </div>
+                
+                <div class="auth-server-select">
+                    <label>ADD TO SERVER:</label>
+                    <select>
+                        <option value="">Select a server</option>
+                        <option value="12345">My Awesome Server</option>
+                        <option value="67890">Test Server</option>
+                    </select>
+                    <div class="auth-error">You need "Manage Server" permissions on the server.</div>
+                </div>
+                
+                <div class="auth-footer">
+                    <button class="auth-btn auth-btn-cancel" onclick="closeAuthModal()">Cancel</button>
+                    <button class="auth-btn auth-btn-submit" onclick="window.location.href='https://discord.com/oauth2/authorize?client_id=1404210465118355537'">Authorize</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Server data (simulated API response)
+        const serverData = {
+            id: "123456789",
+            name: "My Awesome Server",
+            channels: [
+                { id: "987654321", name: "general", type: "text" },
+                { id: "876543219", name: "welcome", type: "text" },
+                { id: "765432198", name: "announcements", type: "text" },
+                { id: "654321987", name: "rules", type: "text" },
+                { id: "543219876", name: "boosts", type: "text" },
+                { id: "432198765", name: "goodbyes", type: "text" }
+            ],
+            roles: [
+                { id: "member", name: "Member" },
+                { id: "newbie", name: "Newbie" },
+                { id: "guest", name: "Guest" },
+                { id: "booster", name: "Booster" },
+                { id: "supporter", name: "Supporter" },
+                { id: "vip", name: "VIP" }
+            ],
+            welcomeSettings: null,
+            leaveSettings: null,
+            boostSettings: null
+        };
+
+        // Load initial page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set home as default
+            document.querySelector('.menu-item:nth-child(1)').classList.add('active');
+            
+            // Set first channel as active
+            document.querySelector('.channel').classList.add('active');
+
+            // Load saved settings from local storage (simulated)
+            loadSavedSettings();
+        });
+        
+        // Menu selection
+        function loadPage(page) {
+            // Remove active class from all menu items
+            document.querySelectorAll('.menu-item').forEach(i => {
+                i.classList.remove('active');
+            });
+            
+            // Add active class to clicked item
+            event.currentTarget.classList.add('active');
+            
+            // Load content
+            const content = document.getElementById('content');
+            content.innerHTML = '';
+            
+            if (page === 'home') {
+                // Reload home page
+                location.reload();
+            } else {
+                const template = document.getElementById(page + '-page');
+                content.appendChild(template.content.cloneNode(true));
+                
+                // If welcome messages page, initialize it
+                if (page === 'welcome-messages') {
+                    showMessageType('welcome');
+                    loadServerChannels();
+                    loadSavedSettings();
+                }
+            }
+        }
+        
+        // Load server channels into select elements
+        function loadServerChannels() {
+            const channelSelects = [
+                'welcome-channel',
+                'leave-channel',
+                'boost-channel'
+            ];
+            
+            channelSelects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                // Clear existing options except first
+                while (select.options.length > 1) {
+                    select.remove(1);
+                }
+                
+                // Add server channels
+                serverData.channels.forEach(channel => {
+                    if (channel.type === 'text') {
+                        const option = document.createElement('option');
+                        option.value = channel.id;
+                        option.textContent = `#${channel.name}`;
+                        select.appendChild(option);
+                    }
+                });
+            });
+            
+            // Load roles
+            const roleSelects = [
+                'welcome-role',
+                'boost-role'
+            ];
+            
+            roleSelects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                // Clear existing options except first
+                while (select.options.length > 1) {
+                    select.remove(1);
+                }
+                
+                // Add server roles
+                serverData.roles.forEach(role => {
+                    const option = document.createElement('option');
+                    option.value = role.id;
+                    option.textContent = role.name;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        // Load saved settings (simulated)
+        function loadSavedSettings() {
+            // Welcome settings
+            if (serverData.welcomeSettings) {
+                document.getElementById('welcome-enabled').checked = serverData.welcomeSettings.enabled;
+                document.getElementById('welcome-channel').value = serverData.welcomeSettings.channel;
+                document.getElementById('welcome-message').value = serverData.welcomeSettings.message;
+                document.getElementById('welcome-embed').value = serverData.welcomeSettings.embed;
+                document.getElementById('welcome-role').value = serverData.welcomeSettings.role;
+                updateWelcomePreview();
+            }
+
+            // Leave settings
+            if (serverData.leaveSettings) {
+                document.getElementById('leave-enabled').checked = serverData.leaveSettings.enabled;
+                document.getElementById('leave-channel').value = serverData.leaveSettings.channel;
+                document.getElementById('leave-message').value = serverData.leaveSettings.message;
+                document.getElementById('leave-embed').value = serverData.leaveSettings.embed;
+                updateLeavePreview();
+            }
+
+            // Boost settings
+            if (serverData.boostSettings) {
+                document.getElementById('boost-enabled').checked = serverData.boostSettings.enabled;
+                document.getElementById('boost-channel').value = serverData.boostSettings.channel;
+                document.getElementById('boost-message').value = serverData.boostSettings.message;
+                document.getElementById('boost-embed').value = serverData.boostSettings.embed;
+                document.getElementById('boost-role').value = serverData.boostSettings.role;
+                updateBoostPreview();
+            }
+        }
+        
+        // Toggle category collapse/expand
+        function toggleCategory(categoryId) {
+            const category = event.currentTarget;
+            const channelList = document.getElementById(categoryId + '-channels');
+            
+            category.classList.toggle('collapsed');
+            channelList.classList.toggle('collapsed');
+        }
+        
+        // Select channel
+        function selectChannel(channelId) {
+            // Remove active class from all channels
+            document.querySelectorAll('.channel').forEach(c => {
+                c.classList.remove('active');
+            });
+            
+            // Add active class to clicked channel
+            event.currentTarget.classList.add('active');
+            
+            // Load the appropriate page
+            if (channelId === 'welcome-messages') {
+                loadPage('welcome-messages');
+            }
+            // Add other channel cases as needed
+        }
+        
+        // Show specific message type (welcome, leave, boost)
+        function showMessageType(type) {
+            // Hide all settings sections
+            document.getElementById('welcome-settings').style.display = 'none';
+            document.getElementById('leave-settings').style.display = 'none';
+            document.getElementById('boost-settings').style.display = 'none';
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.message-type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected section and activate button
+            document.getElementById(`${type}-settings`).style.display = 'block';
+            event.currentTarget.classList.add('active');
+            
+            // Update preview when message changes
+            if (type === 'welcome') {
+                document.getElementById('welcome-message').addEventListener('input', updateWelcomePreview);
+                updateWelcomePreview();
+            } else if (type === 'leave') {
+                document.getElementById('leave-message').addEventListener('input', updateLeavePreview);
+                updateLeavePreview();
+            } else if (type === 'boost') {
+                document.getElementById('boost-message').addEventListener('input', updateBoostPreview);
+                updateBoostPreview();
+            }
+        }
+        
+        // Update welcome message preview
+        function updateWelcomePreview() {
+            const message = document.getElementById('welcome-message').value;
+            document.getElementById('welcome-preview').textContent = message
+                .replace('{user}', '@User')
+                .replace('{server}', serverData.name)
+                .replace('{member-count}', '1,234')
+                .replace('{rules-channel}', '#rules');
+        }
+        
+        // Update leave message preview
+        function updateLeavePreview() {
+            const message = document.getElementById('leave-message').value;
+            document.getElementById('leave-preview').textContent = message
+                .replace('{user}', '@User')
+                .replace('{server}', serverData.name)
+                .replace('{member-number}', '1,234')
+                .replace('{join-date}', 'January 1, 2023');
+        }
+        
+        // Update boost message preview
+        function updateBoostPreview() {
+            const message = document.getElementById('boost-message').value;
+            document.getElementById('boost-preview').textContent = message
+                .replace('{user}', '@User')
+                .replace('{server}', serverData.name)
+                .replace('{boost-count}', '15th')
+                .replace('{boost-level}', '23');
+        }
+
+        // Save welcome settings
+        function saveWelcomeSettings() {
+            const settings = {
+                enabled: document.getElementById('welcome-enabled').checked,
+                channel: document.getElementById('welcome-channel').value,
+                message: document.getElementById('welcome-message').value,
+                embed: document.getElementById('welcome-embed').value,
+                role: document.getElementById('welcome-role').value
+            };
+
+            // Simulate API call to save settings
+            serverData.welcomeSettings = settings;
+            showNotification('Welcome settings saved successfully!');
+            
+            // In a real implementation, you would send this to your backend:
+            // fetch('/api/save-welcome-settings', {
+            //     method: 'POST',
+            //     headers: { 'Content-Type': 'application/json' },
+            //     body: JSON.stringify(settings)
+            // })
+            // .then(response => response.json())
+            // .then(data => showNotification('Settings saved!'))
+            // .catch(error => showNotification('Error saving settings', true));
+        }
+
+        // Save leave settings
+        function saveLeaveSettings() {
+            const settings = {
+                enabled: document.getElementById('leave-enabled').checked,
+                channel: document.getElementById('leave-channel').value,
+                message: document.getElementById('leave-message').value,
+                embed: document.getElementById('leave-embed').value
+            };
+
+            // Simulate API call to save settings
+            serverData.leaveSettings = settings;
+            showNotification('Leave settings saved successfully!');
+        }
+
+        // Save boost settings
+        function saveBoostSettings() {
+            const settings = {
+                enabled: document.getElementById('boost-enabled').checked,
+                channel: document.getElementById('boost-channel').value,
+                message: document.getElementById('boost-message').value,
+                embed: document.getElementById('boost-embed').value,
+                role: document.getElementById('boost-role').value
+            };
+
+            // Simulate API call to save settings
+            serverData.boostSettings = settings;
+            showNotification('Boost settings saved successfully!');
+        }
+
+        // Show notification
+        function showNotification(message, isError = false) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.remove('error');
+            
+            if (isError) {
+                notification.classList.add('error');
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Show auth modal
+        function showAuthModal() {
+            document.getElementById('auth-modal').classList.add('active');
+        }
+
+        // Close auth modal
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.remove('active');
+        }
+
+        // Refresh page quickly
+        function refreshPage() {
+            // Show loading animation
+            const btn = event.currentTarget;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+            
+            // Simulate API call
+            setTimeout(() => {
+                location.reload();
+            }, 500);
+        }
+
+        // Simulate Discord bot functionality
+        // In a real implementation, this would be handled by your bot's code
+        function simulateMemberJoin(user) {
+            if (!serverData.welcomeSettings || !serverData.welcomeSettings.enabled) return;
+            
+            const channel = serverData.channels.find(c => c.id === serverData.welcomeSettings.channel);
+            if (!channel) return;
+            
+            // Replace variables in the message
+            const message = serverData.welcomeSettings.message
+                .replace('{user}', `<@${user.id}>`)
+                .replace('{server}', serverData.name)
+                .replace('{member-count}', '1,234') // In reality, you'd get the actual count
+                .replace('{rules-channel}', '<#654321987>'); // Using the rules channel ID
+            
+            console.log(`[BOT] Sending welcome message to #${channel.name}:`);
+            console.log(message);
+            
+            // Assign role if specified
+            if (serverData.welcomeSettings.role) {
+                const role = serverData.roles.find(r => r.id === serverData.welcomeSettings.role);
+                if (role) {
+                    console.log(`[BOT] Assigning role "${role.name}" to ${user.name}`);
+                }
+            }
+        }
+
+        // Test welcome message (for demo purposes)
+        function testWelcomeMessage() {
+            simulateMemberJoin({
+                id: "123456789",
+                name: "TestUser",
+                discriminator: "1234"
+            });
+        }
+    </script>
+</body>
+</html>
